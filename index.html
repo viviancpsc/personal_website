@@ -552,6 +552,11 @@
     .bk-slots { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
+<!-- Vercel Web Analytics (plain-HTML setup: the same script the @vercel/analytics package injects) -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
