@@ -90,7 +90,7 @@
     return `<table><thead><tr><th>When</th><th>Who</th><th>Topic</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(b => {
       const live = b.status !== 'cancelled' && b.status !== 'completed';
       return `<tr>
-        <td>${esc(fmt(b.slot, SG))}<small>${esc(fmt(b.slot))} your time · ${b.minutes} min</small></td>
+        <td>${esc(fmt(b.slot, SG))}<small>${esc(fmt(b.slot))} your time · ${b.minutes} min</small>${b.visitorTimeZone && b.visitorTimeZone !== SG ? `<small>Their time: ${esc(fmt(b.slot, b.visitorTimeZone))} (${esc(b.visitorTimeZone.replace(/_/g, ' '))})</small>` : ''}</td>
         <td>${esc(b.name)}<small><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></small></td>
         <td class="topic">${esc(b.topic) || '<small>—</small>'}</td>
         <td><span class="st ${esc(b.status)}">${esc(STATUS[b.status] || b.status)}</span></td>
