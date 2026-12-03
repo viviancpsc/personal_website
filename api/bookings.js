@@ -5,9 +5,17 @@
 // The token is shown once after booking, as part of a private manage link; only its hash is stored.
 const crypto = require('crypto');
 const B = require('./_lib/booking');
+const { notifyBooking } = require('./_lib/notify');
 const { redis, key, send } = B;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// The visitor's time zone (sent by the page) is only used to show Vivian their local time.
+function validZone(z) {
+  z = String(z || '').slice(0, 64);
+  try { new Intl.DateTimeFormat('en', { timeZone: z }); return z; } catch { return ''; }
+}
+const siteOrigin = req => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 
 async function create(req, res) {
   const body = B.readBody(req);
@@ -32,7 +40,8 @@ async function create(req, res) {
 
   const booking = {
     id, slot, minutes: B.CONFIG.minutes, name, email, topic,
-    status: 'pending', createdAt: new Date().toISOString(), tokenHash: B.sha256(token)
+    status: 'pending', createdAt: new Date().toISOString(), tokenHash: B.sha256(token),
+    visitorTimeZone: validZone(body.timeZone)
   };
   try {
     await redis.pipeline([
@@ -43,6 +52,7 @@ async function create(req, res) {
     await redis.cmd('DEL', key.slot(slot)).catch(() => {}); // give the slot back if saving failed
     throw e;
   }
+  await notifyBooking('new', booking, siteOrigin(req));
   return send(res, 201, { ...B.publicView(booking), token });
 }
 
@@ -52,7 +62,9 @@ async function own(req, res) {
   if (!b || !token || !B.sameSecret(B.sha256(String(token)), b.tokenHash)) return send(res, 404, { error: 'Booking not found.' });
   if (req.method === 'GET') return send(res, 200, B.publicView(b));
   if (Date.parse(b.slot) < Date.now()) return send(res, 400, { error: 'This call has already started.' });
+  const wasActive = b.status !== 'cancelled';
   await B.cancelBooking(b, 'visitor');
+  if (wasActive) await notifyBooking('cancelled', b, siteOrigin(req));
   return send(res, 200, B.publicView(b));
 }
 

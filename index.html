@@ -1197,7 +1197,7 @@
       let res;
       try {
         res = await api('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slot: chosen.toISOString(), name, email, topic, website: $('bkWebsite').value }) });
+          body: JSON.stringify({ slot: chosen.toISOString(), name, email, topic, timeZone: zone, website: $('bkWebsite').value }) });
       } catch (e2) { res = { ok: false, status: 0, data: {} }; }
       submit.disabled = false; submit.textContent = 'Request this time';
       if (!res.ok) {
