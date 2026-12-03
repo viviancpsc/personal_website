@@ -1,4 +1,4 @@
-// GET /api/slots: the times that can still be booked (Read).
+// GET /api/slots: bookable times and whether each is still free (Read).
 const { CONFIG, candidateSlots, key, send, redis } = require('./_lib/booking');
 
 module.exports = async function handler(req, res) {
@@ -7,7 +7,8 @@ module.exports = async function handler(req, res) {
   try {
     const all = candidateSlots();
     const taken = all.length ? await redis.cmd('MGET', ...all.map(key.slot)) : [];
-    const slots = all.filter((_, i) => !taken[i]);
+    // Every bookable time, with taken ones marked. Who took a slot, or whether it is confirmed, is never shown.
+    const slots = all.map((start, i) => ({ start, available: !taken[i] }));
     return send(res, 200, { timeZone: CONFIG.timeZone, minutes: CONFIG.minutes, slots });
   } catch (e) {
     console.error('slots failed', e);

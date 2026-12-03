@@ -523,6 +523,8 @@
   .bk-days button:hover, .bk-slots button:hover { border-color: var(--navy); }
   .bk-days button[aria-pressed="true"], .bk-slots button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
   .bk-empty { font-size: 14px; color: var(--ink-soft); }
+  .bk-slots button:disabled { background: #f6f0e6; border-color: transparent; color: #b4ad9f; text-decoration: line-through; cursor: not-allowed; }
+  .bk-days button.full { color: #b4ad9f; }
   .bk-form { display: grid; gap: 10px; }
   .bk-form input, .bk-form textarea { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); outline: none; }
   .bk-form textarea { resize: vertical; min-height: 76px; }
@@ -1126,9 +1128,11 @@
       chosen = null;
       days.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
       slots.innerHTML = '';
-      for (const s of byDay.get(key) || []) {
+      for (const { s, available } of byDay.get(key) || []) {
         const b = document.createElement('button');
-        b.type = 'button'; b.textContent = timeLabel(s); b.setAttribute('aria-pressed', 'false');
+        b.type = 'button'; b.textContent = timeLabel(s);
+        if (!available) { b.disabled = true; b.setAttribute('aria-label', `${timeLabel(s)}, unavailable`); slots.appendChild(b); continue; }
+        b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => {
           chosen = s; err.textContent = '';
           slots.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -1144,22 +1148,25 @@
       minutes = res.data.minutes || 60; sgZone = res.data.timeZone || sgZone;
       $('bkLen').textContent = lenLabel(minutes);
       byDay = new Map();
-      for (const iso of res.data.slots || []) {
-        const s = new Date(iso), k = s.toLocaleDateString('en-CA');  // YYYY-MM-DD in the visitor's zone
+      for (const { start, available } of res.data.slots || []) {
+        const s = new Date(start), k = s.toLocaleDateString('en-CA');  // YYYY-MM-DD in the visitor's zone
         if (!byDay.has(k)) byDay.set(k, []);
-        byDay.get(k).push(s);
+        byDay.get(k).push({ s, available });
       }
-      if (!byDay.size) return unavailable('No open times in the next two weeks.');
+      const hasOpen = k => byDay.get(k).some(x => x.available);
+      const firstOpen = [...byDay.keys()].find(hasOpen);
+      if (!firstOpen) return unavailable('No open times in the next two weeks.');
       submit.disabled = false;
       days.innerHTML = '';
       for (const [k, list] of byDay) {
-        const s = list[0], b = document.createElement('button');
+        const s = list[0].s, b = document.createElement('button');
         b.type = 'button'; b.dataset.key = k;
+        if (!hasOpen(k)) b.classList.add('full');
         b.innerHTML = `${s.toLocaleDateString('en-US', { weekday: 'short' })}<b>${s.getDate()}</b>${s.toLocaleDateString('en-US', { month: 'short' })}`;
         b.addEventListener('click', () => showDay(k));
         days.appendChild(b);
       }
-      showDay(byDay.keys().next().value);
+      showDay(firstOpen);
     }
 
     function openPanel(view) {
