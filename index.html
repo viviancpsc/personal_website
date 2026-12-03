@@ -528,6 +528,10 @@
   .bk-form { display: grid; gap: 10px; }
   .bk-form input, .bk-form textarea { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); outline: none; }
   .bk-form textarea { resize: vertical; min-height: 76px; }
+  .bk-field { display: grid; gap: 6px; }
+  .bk-field label { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .bk-field label span { font-weight: 400; color: var(--ink-soft); }
+  .bk-form input::placeholder, .bk-form textarea::placeholder { color: #a7a091; }
   .bk-form input:focus, .bk-form textarea:focus { border-color: var(--navy); }
   .bk-form .pill { justify-self: start; }
   .bk-err { font-size: 13px; color: #b3412b; }
@@ -790,9 +794,12 @@
       <div><div class="bk-label" id="bkSlotsLabel">Time</div><div class="bk-slots" id="bkSlots" role="group" aria-labelledby="bkSlotsLabel"></div></div>
       <form class="bk-form" id="bkForm" novalidate>
         <div class="bk-label">Your details</div>
-        <input id="bkName" maxlength="80" autocomplete="name" placeholder="Your name" aria-label="Your name">
-        <input id="bkEmail" type="email" maxlength="120" autocomplete="email" placeholder="Your email" aria-label="Your email">
-        <textarea id="bkTopic" maxlength="500" placeholder="What would you like to talk about? (optional)" aria-label="What would you like to talk about?"></textarea>
+        <div class="bk-field"><label for="bkName">Name</label>
+          <input id="bkName" maxlength="80" autocomplete="name" placeholder="e.g. Alex Chen" required></div>
+        <div class="bk-field"><label for="bkEmail">Email</label>
+          <input id="bkEmail" type="email" maxlength="120" autocomplete="email" placeholder="e.g. alex@company.com" required></div>
+        <div class="bk-field"><label for="bkTopic">What would you like to talk about? <span>(optional)</span></label>
+          <textarea id="bkTopic" maxlength="500" placeholder="e.g. a role on our team, or a project"></textarea></div>
         <input id="bkWebsite" class="bk-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="bk-err" id="bkErr" role="alert"></div>
         <button type="submit" class="pill coral" id="bkSubmit">Request this time</button>
