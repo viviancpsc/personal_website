@@ -1,0 +1,5 @@
+# Local secrets (for example from `vercel env pull`) must never be committed.
+.env
+.env*.local
+.vercel
+node_modules
