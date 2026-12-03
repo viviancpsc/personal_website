@@ -776,7 +776,7 @@
       <button type="button" class="cb-x" id="bkClose" aria-label="Close booking">×</button>
     </div>
     <div class="bk-body" id="bkPick">
-      <p class="bk-note">Pick a <span id="bkLen"></span>-minute slot. Times are shown in your time zone (<span id="bkTz"></span>).</p>
+      <p class="bk-note">Pick a <span id="bkLen"></span> slot. Times are shown in your time zone (<span id="bkTz"></span>).</p>
       <div><div class="bk-label" id="bkDaysLabel">Day</div><div class="bk-days" id="bkDays" role="group" aria-labelledby="bkDaysLabel"></div></div>
       <div><div class="bk-label" id="bkSlotsLabel">Time</div><div class="bk-slots" id="bkSlots" role="group" aria-labelledby="bkSlotsLabel"></div></div>
       <form class="bk-form" id="bkForm" novalidate>
@@ -1083,8 +1083,8 @@
       // Placeholder availability in Singapore time; edit to match Vivian's real hours.
       timeZone: 'Asia/Singapore', utcOffset: 8,   // Singapore has no daylight saving time
       weekdays: [1, 2, 3, 4, 5],                  // Monday to Friday
-      startHours: [9, 10, 20, 21],                // slot start times, 24-hour clock
-      minutes: 30, daysAhead: 14, minNoticeHours: 24,
+      startHours: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], // 9am to 9pm, one-hour slots
+      minutes: 60, daysAhead: 14, minNoticeHours: 24,
       email: 'xmzxm07@gmail.com'
     };
     const $ = id => document.getElementById(id);
@@ -1092,7 +1092,8 @@
     const form = $('bkForm'), err = $('bkErr'), nameIn = $('bkName'), emailIn = $('bkEmail'), topicIn = $('bkTopic');
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'your local time';
     $('bkTz').textContent = zone.replace(/_/g, ' ');
-    $('bkLen').textContent = BOOKING.minutes;
+    const LEN = BOOKING.minutes % 60 ? `${BOOKING.minutes}-minute` : `${BOOKING.minutes / 60}-hour`;
+    $('bkLen').textContent = LEN;
     let opener = null, byDay = new Map(), chosen = null;
 
     // Every open slot in the next few weeks, as real instants (Date objects).
@@ -1176,10 +1177,10 @@
       const sgt = `${longLabel(chosen, BOOKING.timeZone)} (Singapore time)`;
       const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       $('bkSummary').innerHTML =
-        `<p><strong>${esc(local)}</strong><br>${esc(sgt)} · ${BOOKING.minutes} minutes</p>` +
+        `<p><strong>${esc(local)}</strong><br>${esc(sgt)} · ${LEN} call</p>` +
         `<p>Online booking is still in preview, so this request has not been saved or sent. Send it by email and Vivian will confirm the time.</p>`;
       const subject = `Call request: ${local}`;
-      const lines = [`Hi Vivian,`, ``, `I'd like to book a ${BOOKING.minutes}-minute call.`, ``, `Time: ${local}`, `Singapore time: ${sgt}`, `Name: ${name}`, `Email: ${email}`];
+      const lines = [`Hi Vivian,`, ``, `I'd like to book a ${LEN} call.`, ``, `Time: ${local}`, `Singapore time: ${sgt}`, `Name: ${name}`, `Email: ${email}`];
       if (topic) lines.push(`Topic: ${topic}`);
       $('bkMail').href = `mailto:${BOOKING.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
       pick.hidden = true; done.hidden = false;
