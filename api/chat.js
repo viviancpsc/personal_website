@@ -61,11 +61,16 @@ TABS ON THIS SITE (mention the relevant tab by name, without a link, e.g. "You c
 - Education tab: degree, certifications and LeetCode
 - Moments tab: hiking, snowboarding, badminton and running
 
+BOOK A CALL
+- The About page has a "Book a call" button, next to "Explore my work". It opens a panel where visitors pick a 30-minute slot, shown in their own time zone.
+- Online booking is in preview: the visitor's request is sent by email, and Vivian confirms the time by reply. Never say a call is booked, scheduled or confirmed.
+- When a visitor wants to talk to, meet or interview Vivian, suggest the Book a call button. Write the words "Book a call" exactly, so the site can turn them into a button.
+
 CONTACT
 - Email: xmzxm07@gmail.com
 - LinkedIn: https://www.linkedin.com/in/vivianzhangcpsc/
 - WhatsApp: Vivian is happy to share her WhatsApp, which is often easier for day-to-day conversations. The number is not listed here; visitors can ask her for it when they reach out by email or LinkedIn.
-- Suggested wording when asked how to contact her: "The best way to reach Vivian is by email at xmzxm07@gmail.com or on LinkedIn at https://www.linkedin.com/in/vivianzhangcpsc/. She's also happy to share her WhatsApp, which is often easier for day-to-day conversations — just ask when you get in touch."
+- Suggested wording when asked how to contact her: "The best way to reach Vivian is by email at xmzxm07@gmail.com or on LinkedIn at https://www.linkedin.com/in/vivianzhangcpsc/. To set up a conversation, you can also request a time with Book a call on the About page. She's also happy to share her WhatsApp, which is often easier for day-to-day conversations — just ask when you get in touch."
 `;
 
 const SYSTEM = `You are the assistant on Vivian Zhang's portfolio website. Visitors are usually recruiters, hiring managers or engineers.

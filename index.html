@@ -505,6 +505,39 @@
     .cb-foot { padding: 0 16px 8px; font-size: 10.5px; }
   }
   @media (min-width: 1081px) and (max-height: 620px) { .cb-foot { display: none; } }
+
+  /* Booking panel (preview: requests are sent by email, nothing is saved yet) */
+  .bk-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(28,42,77,.45); animation: bkFade .2s ease; }
+  .bk-veil[hidden] { display: none; }
+  @keyframes bkFade { from { opacity: 0; } to { opacity: 1; } }
+  .bk { width: min(560px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--cream); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 30px 70px -24px rgba(28,42,77,.55); overflow: hidden; animation: cbIn .25s ease; }
+  .bk-body { overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
+  .bk-body[hidden] { display: none; }
+  .bk-note { font-size: 14px; color: var(--ink-soft); }
+  .bk-label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+  .bk-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .bk-days button { flex: none; min-width: 66px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); color: var(--navy); font-size: 12px; line-height: 1.3; text-align: center; }
+  .bk-days button b { display: block; font-size: 17px; font-weight: 600; }
+  .bk-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bk-slots button { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--navy); font-size: 14px; }
+  .bk-days button:hover, .bk-slots button:hover { border-color: var(--navy); }
+  .bk-days button[aria-pressed="true"], .bk-slots button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .bk-empty { font-size: 14px; color: var(--ink-soft); }
+  .bk-form { display: grid; gap: 10px; }
+  .bk-form input, .bk-form textarea { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); outline: none; }
+  .bk-form textarea { resize: vertical; min-height: 76px; }
+  .bk-form input:focus, .bk-form textarea:focus { border-color: var(--navy); }
+  .bk-form .pill { justify-self: start; }
+  .bk-err { font-size: 13px; color: #b3412b; }
+  .bk-err:empty { display: none; }
+  .bk-done { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; font-size: 15px; line-height: 1.55; }
+  .bk-done p + p { margin-top: 8px; }
+  .bk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cb-book { font-weight: 700; color: var(--coral); text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 640px) {
+    .bk-veil { padding: 0; }
+    .bk { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+  }
 </style>
 </head>
 <body>
@@ -532,6 +565,7 @@
         <p class="lead">I build quality systems that make complex software easier to trust — from mobile UI testing to AI-powered visual evaluation.</p>
         <div class="btns">
           <a href="#experience" class="pill navy">Explore my work <span>→</span></a>
+          <button type="button" class="pill coral" id="bkBtn" aria-haspopup="dialog">Book a call</button>
           <a href="https://www.linkedin.com/in/vivianzhangcpsc/" class="pill ghost" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
         </div>
       </div>
@@ -733,6 +767,36 @@
   </form>
   <div class="cb-foot">AI answers are based on Vivian's portfolio and may be imperfect.</div>
 </section>
+
+<div class="bk-veil" id="bkVeil" hidden>
+  <section class="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+    <div class="cb-head">
+      <div class="mark">VZ</div>
+      <div><b id="bkTitle">Book a call</b><small>Preview · requests go by email</small></div>
+      <button type="button" class="cb-x" id="bkClose" aria-label="Close booking">×</button>
+    </div>
+    <div class="bk-body" id="bkPick">
+      <p class="bk-note">Pick a <span id="bkLen"></span>-minute slot. Times are shown in your time zone (<span id="bkTz"></span>).</p>
+      <div><div class="bk-label" id="bkDaysLabel">Day</div><div class="bk-days" id="bkDays" role="group" aria-labelledby="bkDaysLabel"></div></div>
+      <div><div class="bk-label" id="bkSlotsLabel">Time</div><div class="bk-slots" id="bkSlots" role="group" aria-labelledby="bkSlotsLabel"></div></div>
+      <form class="bk-form" id="bkForm" novalidate>
+        <div class="bk-label">Your details</div>
+        <input id="bkName" maxlength="80" autocomplete="name" placeholder="Your name" aria-label="Your name">
+        <input id="bkEmail" type="email" maxlength="120" autocomplete="email" placeholder="Your email" aria-label="Your email">
+        <textarea id="bkTopic" maxlength="500" placeholder="What would you like to talk about? (optional)" aria-label="What would you like to talk about?"></textarea>
+        <div class="bk-err" id="bkErr" role="alert"></div>
+        <button type="submit" class="pill coral">Request this time</button>
+      </form>
+    </div>
+    <div class="bk-body" id="bkDone" hidden>
+      <div class="bk-done" id="bkSummary"></div>
+      <div class="bk-actions">
+        <a class="pill coral" id="bkMail" href="#">Send by email ↗</a>
+        <button type="button" class="pill ghost" id="bkBack">Pick another time</button>
+      </div>
+    </div>
+  </section>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/networkgraph.js"></script>
@@ -964,7 +1028,9 @@
         } catch (e) {}
         return same ? `${p}<strong>${label}</strong>` : `${p}<a href="${u}" target="_blank" rel="noopener">${label}</a>`;
       })
-      .replace(/(^|[\s(>])([\w.+-]+@[\w-]+\.[\w.]+[\w])/g, '$1<a href="mailto:$2">$2</a>');
+      .replace(/(^|[\s(>])([\w.+-]+@[\w-]+\.[\w.]+[\w])/g, '$1<a href="mailto:$2">$2</a>')
+      // "Book a call" in a reply becomes a button that opens the booking panel.
+      .replace(/(?:<strong>)?Book a call(?:<\/strong>)?/g, '<button type="button" class="cb-book">Book a call</button>');
     // Keep the panel's bottom edge above the navy footer whenever the footer is on screen.
     const foot = document.querySelector('footer');
     const fit = () => {
@@ -1006,6 +1072,119 @@
     }
     form.addEventListener('submit', e => { e.preventDefault(); const q = input.value; input.value = ''; ask(q); });
     sugg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
+    body.addEventListener('click', e => { if (e.target.closest('.cb-book')) document.dispatchEvent(new CustomEvent('open-booking')); });
+  })();
+
+  // ---- Book a call (preview) ----
+  // Front end only: nothing is saved. The request is handed to the visitor's email app,
+  // and Vivian confirms the time by reply. A backend can replace the email step later.
+  (function () {
+    const BOOKING = {
+      // Placeholder availability in Singapore time; edit to match Vivian's real hours.
+      timeZone: 'Asia/Singapore', utcOffset: 8,   // Singapore has no daylight saving time
+      weekdays: [1, 2, 3, 4, 5],                  // Monday to Friday
+      startHours: [9, 10, 20, 21],                // slot start times, 24-hour clock
+      minutes: 30, daysAhead: 14, minNoticeHours: 24,
+      email: 'xmzxm07@gmail.com'
+    };
+    const $ = id => document.getElementById(id);
+    const veil = $('bkVeil'), pick = $('bkPick'), done = $('bkDone'), days = $('bkDays'), slots = $('bkSlots');
+    const form = $('bkForm'), err = $('bkErr'), nameIn = $('bkName'), emailIn = $('bkEmail'), topicIn = $('bkTopic');
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'your local time';
+    $('bkTz').textContent = zone.replace(/_/g, ' ');
+    $('bkLen').textContent = BOOKING.minutes;
+    let opener = null, byDay = new Map(), chosen = null;
+
+    // Every open slot in the next few weeks, as real instants (Date objects).
+    function buildSlots() {
+      const now = Date.now(), H = 3600e3;
+      const sg = new Date(now + BOOKING.utcOffset * H);  // today's date in Singapore
+      const y = sg.getUTCFullYear(), m = sg.getUTCMonth(), d = sg.getUTCDate();
+      const list = [];
+      for (let i = 0; i <= BOOKING.daysAhead; i++) {
+        if (!BOOKING.weekdays.includes(new Date(Date.UTC(y, m, d + i)).getUTCDay())) continue;
+        for (const h of BOOKING.startHours) {
+          const t = Date.UTC(y, m, d + i, h) - BOOKING.utcOffset * H;
+          if (t - now >= BOOKING.minNoticeHours * H) list.push(new Date(t));
+        }
+      }
+      list.sort((a, b) => a - b);
+      byDay = new Map();
+      for (const s of list) {
+        const key = s.toLocaleDateString('en-CA');  // YYYY-MM-DD in the visitor's time zone
+        if (!byDay.has(key)) byDay.set(key, []);
+        byDay.get(key).push(s);
+      }
+    }
+    const timeLabel = s => s.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const longLabel = (s, tz) => s.toLocaleString('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    function showDay(key) {
+      chosen = null;
+      days.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
+      slots.innerHTML = '';
+      for (const s of byDay.get(key) || []) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = timeLabel(s); b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          chosen = s; err.textContent = '';
+          slots.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        });
+        slots.appendChild(b);
+      }
+    }
+    function render() {
+      buildSlots();
+      days.innerHTML = '';
+      if (!byDay.size) { days.innerHTML = '<p class="bk-empty">No open times right now. Please email Vivian instead.</p>'; slots.innerHTML = ''; return; }
+      for (const [key, list] of byDay) {
+        const s = list[0], b = document.createElement('button');
+        b.type = 'button'; b.dataset.key = key;
+        b.innerHTML = `${s.toLocaleDateString('en-US', { weekday: 'short' })}<b>${s.getDate()}</b>${s.toLocaleDateString('en-US', { month: 'short' })}`;
+        b.addEventListener('click', () => showDay(key));
+        days.appendChild(b);
+      }
+      showDay(byDay.keys().next().value);
+    }
+
+    function open() {
+      opener = document.activeElement;
+      err.textContent = ''; pick.hidden = false; done.hidden = true;
+      render(); veil.hidden = false;
+      setTimeout(() => (days.querySelector('button') || $('bkClose')).focus(), 50);
+    }
+    function close() {
+      veil.hidden = true;
+      if (opener && opener.isConnected) opener.focus();
+    }
+    $('bkBtn').addEventListener('click', open);
+    document.addEventListener('open-booking', open);
+    $('bkClose').addEventListener('click', close);
+    veil.addEventListener('click', e => { if (e.target === veil) close(); });
+    // Escape closes only the booking panel, not the chat behind it.
+    veil.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    $('bkBack').addEventListener('click', () => { done.hidden = true; pick.hidden = false; });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = nameIn.value.trim(), email = emailIn.value.trim(), topic = topicIn.value.trim();
+      if (!chosen) { err.textContent = 'Please pick a time.'; return; }
+      if (!name) { err.textContent = 'Please enter your name.'; nameIn.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter a valid email.'; emailIn.focus(); return; }
+      err.textContent = '';
+      const local = `${longLabel(chosen, zone)} (${zone.replace(/_/g, ' ')})`;
+      const sgt = `${longLabel(chosen, BOOKING.timeZone)} (Singapore time)`;
+      const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      $('bkSummary').innerHTML =
+        `<p><strong>${esc(local)}</strong><br>${esc(sgt)} · ${BOOKING.minutes} minutes</p>` +
+        `<p>Online booking is still in preview, so this request has not been saved or sent. Send it by email and Vivian will confirm the time.</p>`;
+      const subject = `Call request: ${local}`;
+      const lines = [`Hi Vivian,`, ``, `I'd like to book a ${BOOKING.minutes}-minute call.`, ``, `Time: ${local}`, `Singapore time: ${sgt}`, `Name: ${name}`, `Email: ${email}`];
+      if (topic) lines.push(`Topic: ${topic}`);
+      $('bkMail').href = `mailto:${BOOKING.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      pick.hidden = true; done.hidden = false;
+      $('bkMail').focus();
+    });
   })();
 </script>
 </body>
