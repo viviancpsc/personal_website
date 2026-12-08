@@ -26,6 +26,8 @@ My personal website, built and deployed on Vercel. Visitors can chat with an AI 
 ```
 index.html            Main site: about, experience, knowledge graph, chatbot, booking
 admin.html            Admin page for managing bookings
+css/                  Stylesheets (style.css for the site, admin.css for the admin page)
+js/                   Front-end scripts (main.js for the site, admin.js for the admin page)
 images/               Photos, badges and the chatbot avatar
 api/chat.js           POST /api/chat: AI chatbot
 api/slots.js          GET /api/slots: bookable times and availability
